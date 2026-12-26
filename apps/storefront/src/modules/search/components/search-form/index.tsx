@@ -4,10 +4,16 @@ type SearchFormProps = {
   countryCode: string
   defaultValue?: string
   className?: string
+  placeholder?: string
 }
 
 /** Plain GET form so search works without JavaScript and for browser agents. */
-const SearchForm = ({ countryCode, defaultValue, className }: SearchFormProps) => (
+const SearchForm = ({
+  countryCode,
+  defaultValue,
+  className,
+  placeholder,
+}: SearchFormProps) => (
   <form
     role="search"
     method="get"
@@ -26,12 +32,12 @@ const SearchForm = ({ countryCode, defaultValue, className }: SearchFormProps) =
       type="search"
       name="q"
       defaultValue={defaultValue}
-      placeholder="Search products"
+      placeholder={placeholder ?? "Search by part number or keyword"}
       className="flex-1 h-10 px-4 border rounded-md border-ui-border-base bg-ui-bg-field txt-compact-medium"
     />
     <button
       type="submit"
-      className="h-10 px-4 rounded-md bg-black text-white hover:bg-gray-800"
+      className="h-10 px-4 rounded-md bg-black text-white hover:bg-neutral-700"
     >
       Search
     </button>

@@ -64,6 +64,7 @@ interface ParsedPart {
   reorderPoint: number
   weightLbs: number | null
   notes: string | null
+  freightOnly: boolean
 }
 
 export default async function importParts({ container, args }: ExecArgs) {
@@ -186,6 +187,9 @@ export default async function importParts({ container, args }: ExecArgs) {
       reorderPoint: row.reorderPoint ? parseIntSafe(row.reorderPoint) : 5,
       weightLbs: row.weightLbs ? parseCurrency(row.weightLbs) : null,
       notes: row.notes || null,
+      freightOnly:
+        /freight/i.test(row.notes || "") ||
+        (row.weightLbs ? parseCurrency(row.weightLbs) >= 70 : false),
     })
   })
 
@@ -361,6 +365,7 @@ export default async function importParts({ container, args }: ExecArgs) {
           brand: part.brand,
           make: part.make,
           weight_lbs: part.weightLbs,
+          freight_only: part.freightOnly,
           notes: part.notes,
         })
         await link.create({
@@ -477,6 +482,7 @@ export default async function importParts({ container, args }: ExecArgs) {
           brand: part.brand ?? profiles[0].brand,
           make: part.make,
           weight_lbs: part.weightLbs ?? profiles[0].weight_lbs,
+          freight_only: part.freightOnly || profiles[0].freight_only,
         })
       } else {
         const profile = await warehouse.createPartProfiles({
@@ -489,6 +495,7 @@ export default async function importParts({ container, args }: ExecArgs) {
           brand: part.brand,
           make: part.make,
           weight_lbs: part.weightLbs,
+          freight_only: part.freightOnly,
           notes: part.notes,
         })
         await link.create({

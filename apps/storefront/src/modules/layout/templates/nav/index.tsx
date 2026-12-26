@@ -29,10 +29,16 @@ export default async function Nav() {
           <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
+              className="flex items-center gap-2 txt-compact-xlarge-plus hover:text-ui-fg-base uppercase font-bold tracking-wide"
               data-testid="nav-store-link"
             >
-              Medusa Store
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.webp"
+                alt="Diesel Drive logo"
+                className="h-9 w-auto"
+              />
+              <span className="hidden xsmall:inline">Diesel Drive</span>
             </LocalizedClientLink>
           </div>
 

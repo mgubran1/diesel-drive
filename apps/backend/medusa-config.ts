@@ -16,5 +16,26 @@ module.exports = defineConfig({
   modules: [
     { resolve: "./src/modules/parts-catalog" },
     { resolve: "./src/modules/warehouse" },
+    // Stripe activates when STRIPE_API_KEY is set; checkout falls back to
+    // the system (manual) provider otherwise.
+    ...(process.env.STRIPE_API_KEY
+      ? [
+          {
+            resolve: "@medusajs/medusa/payment",
+            options: {
+              providers: [
+                {
+                  resolve: "@medusajs/medusa/payment-stripe",
+                  id: "stripe",
+                  options: {
+                    apiKey: process.env.STRIPE_API_KEY,
+                    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
   ]
 })

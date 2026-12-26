@@ -1,6 +1,7 @@
 import React, { Suspense } from "react"
 
 import VariantImageGallery from "@modules/products/components/image-gallery/variant-image-gallery"
+import PartDetails from "@modules/products/components/part-details"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductOnboardingCta from "@modules/products/components/product-onboarding-cta"
 import ProductTabs from "@modules/products/components/product-tabs"
@@ -42,6 +43,11 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           <ProductOnboardingCta />
           <ProductActions product={product} region={region} />
         </div>
+      </div>
+      <div className="content-container my-8">
+        <Suspense fallback={null}>
+          <PartDetails sku={product.variants?.[0]?.sku} />
+        </Suspense>
       </div>
       <div
         className="content-container my-16 small:my-32"

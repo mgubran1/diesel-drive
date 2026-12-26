@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import CategoryGrid from "@modules/home/components/category-grid"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
 import { listCollections } from "@lib/data/collections"
@@ -18,9 +19,9 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
+    title: "Diesel Drive — Heavy-Duty Truck Parts | Bumpers, Hoods, Filters & More",
     description:
-      "A performant frontend ecommerce starter template with Next.js 16 and Medusa.",
+      "Aftermarket body and mechanical parts for Freightliner, Volvo, Kenworth, Peterbilt, International, and Mack semi trucks. Search by part number or cross reference. Ships from Detroit, MI.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
@@ -88,7 +89,8 @@ export default async function Home(props: {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <Hero />
+      <Hero countryCode={countryCode} />
+      <CategoryGrid />
       <div className="py-12">
         <ul className="flex flex-col gap-x-6">
           <FeaturedProducts collections={collections} region={region} />
