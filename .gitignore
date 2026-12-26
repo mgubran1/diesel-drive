@@ -39,6 +39,10 @@ yarn-error.log*
 **/.env.test.local
 **/.env.production.local
 
+# Local Medusa file uploads
+apps/backend/static
+apps/backend/uploads
+
 # Turbo
 .turbo
 .vscode

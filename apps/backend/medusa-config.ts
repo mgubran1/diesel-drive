@@ -17,6 +17,27 @@ module.exports = defineConfig({
     { resolve: "./src/modules/parts-catalog" },
     { resolve: "./src/modules/warehouse" },
     { resolve: "./src/modules/company" },
+    { resolve: "./src/modules/invoicing" },
+    // Product image uploads use Vercel Blob when the read-write token is set.
+    // Local development keeps the default filesystem provider otherwise.
+    ...(process.env.BLOB_READ_WRITE_TOKEN
+      ? [
+          {
+            resolve: "@medusajs/medusa/file",
+            options: {
+              providers: [
+                {
+                  resolve: "./src/modules/file-blob",
+                  id: "blob",
+                  options: {
+                    token: process.env.BLOB_READ_WRITE_TOKEN,
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
     // Stripe activates when STRIPE_API_KEY is set; checkout falls back to
     // the system (manual) provider otherwise.
     ...(process.env.STRIPE_API_KEY

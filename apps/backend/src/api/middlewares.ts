@@ -24,5 +24,10 @@ export default defineMiddlewares({
       methods: ['GET', 'POST'],
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },
+    {
+      matcher: '/store/invoices{*splat}',
+      methods: ['GET'],
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
   ],
 })

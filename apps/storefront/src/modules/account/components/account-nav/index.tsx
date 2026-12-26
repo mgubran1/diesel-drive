@@ -165,6 +165,15 @@ const AccountNav = ({
               </li>
               <li>
                 <AccountNavLink
+                  href="/account/invoices"
+                  route={route!}
+                  data-testid="invoices-link"
+                >
+                  Invoices
+                </AccountNavLink>
+              </li>
+              <li>
+                <AccountNavLink
                   href="/account/trucks"
                   route={route!}
                   data-testid="trucks-link"
