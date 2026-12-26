@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "packages": {
+    "node": "24"
+  },
+  "steps": {
+    "build": {
+      "commands": ["pnpm --filter @dtc/backend build"]
+    }
+  },
+  "deploy": {
+    "startCommand": "cd apps/backend/.medusa/server && npx medusa start"
+  }
+}

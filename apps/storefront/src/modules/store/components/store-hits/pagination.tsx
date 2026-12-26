@@ -16,9 +16,15 @@ const SearchPagination = () => {
   const renderPage = (page: number) => (
     <button
       key={page}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": page === currentRefinement,
-      })}
+      className={clx(
+        "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm font-semibold shadow-sm",
+        {
+          "border-gunmetal-600 bg-gunmetal-600 text-white":
+            page === currentRefinement,
+          "border-gunmetal-300 bg-white text-gunmetal-800 hover:border-gunmetal-500 hover:bg-gunmetal-50":
+            page !== currentRefinement,
+        }
+      )}
       disabled={page === currentRefinement}
       onClick={() => refine(page)}
     >
@@ -39,7 +45,7 @@ const SearchPagination = () => {
 
   return (
     <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid="product-pagination">
+      <div className="flex gap-2 items-center" data-testid="product-pagination">
         {!pages.includes(0) && renderPage(0)}
         {!pages.includes(0) && !pages.includes(1) && renderEllipsis("start")}
         {pages.map(renderPage)}

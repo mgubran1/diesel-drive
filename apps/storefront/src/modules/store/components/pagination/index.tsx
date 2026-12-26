@@ -35,9 +35,14 @@ export function Pagination({
   ) => (
     <button
       key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
+      className={clx(
+        "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm font-semibold shadow-sm",
+        {
+          "border-gunmetal-600 bg-gunmetal-600 text-white": isCurrent,
+          "border-gunmetal-300 bg-white text-gunmetal-800 hover:border-gunmetal-500 hover:bg-gunmetal-50":
+            !isCurrent,
+        }
+      )}
       disabled={isCurrent}
       onClick={() => handlePageChange(p)}
     >
@@ -108,7 +113,7 @@ export function Pagination({
   // Render the component
   return (
     <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
+      <div className="flex gap-2 items-center" data-testid={dataTestid}>{renderPageButtons()}</div>
     </div>
   )
 }

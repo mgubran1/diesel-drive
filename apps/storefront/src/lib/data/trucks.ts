@@ -62,7 +62,7 @@ export async function addTruckByVin(
     })
 
     await updateCustomer({ metadata: { ...customer.metadata, trucks } })
-    revalidateTag(await getCacheTag("customers"))
+    revalidateTag(await getCacheTag("customers"), { expire: 0 })
     return { error: null, success: true }
   } catch (e) {
     return { error: (e as Error).message, success: false }
@@ -76,5 +76,5 @@ export async function removeTruck(truckId: string): Promise<void> {
   }
   const trucks = getTrucks(customer.metadata).filter((t) => t.id !== truckId)
   await updateCustomer({ metadata: { ...customer.metadata, trucks } })
-  revalidateTag(await getCacheTag("customers"))
+  revalidateTag(await getCacheTag("customers"), { expire: 0 })
 }

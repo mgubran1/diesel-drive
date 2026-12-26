@@ -1,0 +1,18 @@
+# Secrets and local env files are never uploaded; Vercel reads its own
+# project settings for production values.
+.env
+.env.*
+.env.donotdelete
+**/.env
+**/.env.*
+
+# Local-only folders
+node_modules
+**/node_modules
+**/.next
+**/.medusa
+.railway
+.vercel
+.git
+apps/backend/static
+apps/backend/uploads

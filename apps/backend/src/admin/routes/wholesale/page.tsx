@@ -26,6 +26,7 @@ interface Application {
   tier: "DEALER" | "DISTRIBUTOR" | null
   status: "PENDING" | "APPROVED" | "REJECTED"
   resale_cert_number: string | null
+  is_tax_exempt: boolean
   created_at: string
 }
 
@@ -52,13 +53,57 @@ const ApplicationRow = ({
     app.tier ?? app.requested_tier
   )
   const [busy, setBusy] = useState(false)
+  // A resale certificate on the application suggests tax exemption; staff
+  // confirm it before approving.
+  const [taxExempt, setTaxExempt] = useState(
+    app.is_tax_exempt || !!app.resale_cert_number
+  )
+
+  const toggleTaxExempt = async () => {
+    const exempt = !app.is_tax_exempt
+    if (
+      !window.confirm(
+        exempt
+          ? `Stop charging sales tax to ${app.company_name}? Keep their resale certificate on file.`
+          : `Start charging sales tax to ${app.company_name}?`
+      )
+    ) {
+      return
+    }
+    setBusy(true)
+    try {
+      const res = await fetch(
+        `/admin/wholesale/applications/${app.id}/tax-exempt`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ exempt }),
+        }
+      )
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || `Request failed (${res.status})`)
+      }
+      toast.success(
+        exempt
+          ? `${app.company_name} is now tax exempt`
+          : `${app.company_name} is now charged sales tax`
+      )
+      onDone()
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const act = async (action: "approve" | "reject") => {
     setBusy(true)
     try {
       const body =
         action === "approve"
-          ? { tier, allow_pay_on_invoice: true }
+          ? { tier, allow_pay_on_invoice: true, tax_exempt: taxExempt }
           : { reason: window.prompt("Reason for rejection (optional)") ?? "" }
       const res = await fetch(
         `/admin/wholesale/applications/${app.id}/${action}`,
@@ -135,6 +180,14 @@ const ApplicationRow = ({
                 <Select.Item value="DISTRIBUTOR">Distributor</Select.Item>
               </Select.Content>
             </Select>
+            <label className="flex items-center gap-1 text-xs whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={taxExempt}
+                onChange={(e) => setTaxExempt(e.target.checked)}
+              />
+              Tax exempt
+            </label>
             <Button
               size="small"
               isLoading={busy}
@@ -149,6 +202,23 @@ const ApplicationRow = ({
               onClick={() => act("reject")}
             >
               Reject
+            </Button>
+          </div>
+        ) : app.status === "APPROVED" ? (
+          <div className="flex items-center gap-2">
+            <Text size="small" className="text-ui-fg-subtle">
+              {app.tier ? `Tier: ${app.tier}` : "—"}
+            </Text>
+            <Badge size="2xsmall" color={app.is_tax_exempt ? "blue" : "grey"}>
+              {app.is_tax_exempt ? "Tax exempt" : "Taxed"}
+            </Badge>
+            <Button
+              size="small"
+              variant="transparent"
+              isLoading={busy}
+              onClick={toggleTaxExempt}
+            >
+              {app.is_tax_exempt ? "Charge tax" : "Make exempt"}
             </Button>
           </div>
         ) : (

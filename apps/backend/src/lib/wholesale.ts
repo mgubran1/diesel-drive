@@ -23,10 +23,13 @@ export async function ensureWholesaleGroups(
 ): Promise<WholesaleGroups> {
   const customerModule = container.resolve(Modules.CUSTOMER)
 
-  const existing = await customerModule.listCustomerGroups(
-    { name: [DEALER_GROUP, DISTRIBUTOR_GROUP] },
-    { take: 10 }
-  )
+  const existing = (
+    await Promise.all(
+      [DEALER_GROUP, DISTRIBUTOR_GROUP].map((name) =>
+        customerModule.listCustomerGroups({ name }, { take: 1 })
+      )
+    )
+  ).flat()
   const byName = new Map(existing.map((g) => [g.name, g.id]))
 
   const missing = [DEALER_GROUP, DISTRIBUTOR_GROUP].filter(

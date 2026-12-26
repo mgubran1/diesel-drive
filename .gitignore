@@ -34,14 +34,21 @@ yarn-error.log*
 
 # Local env files
 **/.env
-**/.env.local
-**/.env.development.local
-**/.env.test.local
-**/.env.production.local
+**/.env.*
+# ...but keep example files
+!**/.env.template
+!**/.env.example
 
 # Local Medusa file uploads
 apps/backend/static
 apps/backend/uploads
+
+# Medusa production build output
+**/.medusa
+
+# Local Railway files, except the service configuration (Infrastructure as Code)
+.railway/*
+!.railway/railway.ts
 
 # Turbo
 .turbo
@@ -59,3 +66,4 @@ apps/backend/uploads
 ehthumbs.db
 Thumbs.db
 **/.DS_Store
+.env*.local

@@ -24,13 +24,20 @@ export default async function InvoicesPage() {
   }
 
   const invoices = await listMyInvoices()
+  const balance = invoices
+    .filter(
+      (inv) =>
+        inv.payment_status === "PENDING" || inv.payment_status === "PARTIAL"
+    )
+    .reduce((sum, inv) => sum + (inv.total - inv.paid_amount), 0)
 
   return (
     <div className="w-full flex flex-col gap-y-6" data-testid="invoices-page">
       <div>
         <h1 className="text-2xl-semi">Invoices</h1>
         <p className="text-base-regular text-ui-fg-subtle">
-          An invoice is issued automatically when your order ships.
+          An invoice is issued automatically when your order ships. Balance
+          due: ${balance.toFixed(2)}
         </p>
       </div>
 
@@ -45,6 +52,7 @@ export default async function InvoicesPage() {
                 <th className="py-2 pr-4 font-medium">Order</th>
                 <th className="py-2 pr-4 font-medium">Date</th>
                 <th className="py-2 pr-4 font-medium text-right">Total</th>
+                <th className="py-2 pr-4 font-medium text-right">Balance</th>
                 <th className="py-2 pr-4 font-medium">Status</th>
                 <th className="py-2 font-medium"></th>
               </tr>
@@ -73,6 +81,10 @@ export default async function InvoicesPage() {
                   </td>
                   <td className="py-3 pr-4 text-right">
                     ${inv.total.toFixed(2)}
+                  </td>
+                  <td className="py-3 pr-4 text-right">
+                    $
+                    {Math.max(0, inv.total - inv.paid_amount).toFixed(2)}
                   </td>
                   <td className="py-3 pr-4">
                     <span

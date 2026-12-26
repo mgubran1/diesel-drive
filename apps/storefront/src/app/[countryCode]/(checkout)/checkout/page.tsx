@@ -11,13 +11,17 @@ export const metadata: Metadata = {
 }
 
 export default async function Checkout() {
-  const cart = await retrieveCart()
+  const [cart, customer] = await Promise.all([
+    retrieveCart(
+      undefined,
+      "id,email,currency_code,total,subtotal,tax_total,shipping_total,discount_total,item_subtotal,shipping_subtotal,discount_subtotal,item_total,*items,*items.variant,*items.product,*items.product.images,*items.thumbnail,+items.total,*region,*promotions,*shipping_methods,*shipping_address,*billing_address,*payment_collection,*payment_collection.payment_sessions"
+    ),
+    retrieveCustomer(),
+  ])
 
   if (!cart) {
     return notFound()
   }
-
-  const customer = await retrieveCustomer()
 
   return (
     <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">

@@ -9,24 +9,26 @@ type ImageGalleryProps = {
 const ImageGallery = ({ images }: ImageGalleryProps) => {
   return (
     <div className="flex items-start relative">
-      <div className="flex flex-col flex-1 small:mx-16 gap-y-4">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-y-4">
         {images.map((image, index) => {
           return (
             <Container
               key={image.id}
-              className="relative aspect-[29/34] w-full overflow-hidden bg-ui-bg-subtle"
+              className="relative aspect-[4/3] w-full overflow-hidden bg-white"
               id={image.id}
             >
               {!!image.url && (
                 <Image
                   src={image.url}
-                  priority={index <= 2 ? true : false}
+                  priority={index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  quality={70}
                   className="absolute inset-0 rounded-rounded"
                   alt={`Product image ${index + 1}`}
                   fill
-                  sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+                  sizes="(max-width: 576px) 92vw, (max-width: 1024px) 46vw, 520px"
                   style={{
-                    objectFit: "cover",
+                    objectFit: "contain",
                   }}
                 />
               )}

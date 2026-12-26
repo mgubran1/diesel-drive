@@ -11,10 +11,12 @@ export const PolicyPage = ({
   title: string
   children: React.ReactNode
 }) => (
-  <div className="content-container py-12 max-w-3xl" data-testid="policy-page">
-    <h1 className="text-2xl-semi mb-8">{title}</h1>
-    <div className="flex flex-col gap-6 text-base-regular text-ui-fg-base">
-      {children}
+  <div className="content-container py-10 max-w-3xl" data-testid="policy-page">
+    <div className="rounded-lg border border-gunmetal-200 bg-white px-6 py-8">
+      <h1 className="text-2xl-semi mb-6 text-gunmetal-900">{title}</h1>
+      <div className="flex flex-col gap-6 text-base-regular text-ui-fg-base">
+        {children}
+      </div>
     </div>
   </div>
 )

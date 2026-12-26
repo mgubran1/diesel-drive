@@ -18,7 +18,12 @@ const PICKUP_OPTION_OFF = "__PICKUP_OFF"
 type ShippingProps = {
   cart: HttpTypes.StoreCart
   availableShippingMethods: HttpTypes.StoreCartShippingOption[] | null
+  /** Oversized parts in the cart that cannot ship by parcel. */
+  freightSkus?: string[]
 }
+
+const isFreightName = (name?: string | null) => /freight/i.test(name ?? "")
+const isPickupName = (name?: string | null) => /pick\s*-?up/i.test(name ?? "")
 
 function formatAddress(address: HttpTypes.StoreCartAddress) {
   if (!address) {
@@ -49,7 +54,9 @@ function formatAddress(address: HttpTypes.StoreCartAddress) {
 const Shipping: React.FC<ShippingProps> = ({
   cart,
   availableShippingMethods,
+  freightSkus = [],
 }) => {
+  const freightRequired = freightSkus.length > 0
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingPrices, setIsLoadingPrices] = useState(true)
 
@@ -69,15 +76,37 @@ const Shipping: React.FC<ShippingProps> = ({
 
   const isOpen = searchParams.get("step") === "delivery"
 
-  const _shippingMethods = availableShippingMethods?.filter(
-    (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type !== "pickup"
-  )
+  // Oversized parts ship by freight or are picked up; every other cart
+  // ships by parcel or is picked up.
+  const _shippingMethods = availableShippingMethods
+    ?.filter(
+      (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type !== "pickup"
+    )
+    .filter((sm) =>
+      freightRequired
+        ? isFreightName(sm.name) || isPickupName(sm.name)
+        : !isFreightName(sm.name)
+    )
 
   const _pickupMethods = availableShippingMethods?.filter(
     (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type === "pickup"
   )
 
   const hasPickupOptions = !!_pickupMethods?.length
+
+  // A delivery choice made before the cart changed may no longer be allowed.
+  const savedOptionId = cart.shipping_methods?.at(-1)?.shipping_option_id
+  const savedChoiceAllowed =
+    !!savedOptionId &&
+    !![...(_shippingMethods ?? []), ...(_pickupMethods ?? [])].some(
+      (option) => option.id === savedOptionId
+    )
+
+  useEffect(() => {
+    if (_pickupMethods?.find((m) => m.id === shippingMethodId)) {
+      setShowPickupOptions(PICKUP_OPTION_ON)
+    }
+  }, [availableShippingMethods, shippingMethodId])
 
   useEffect(() => {
     setIsLoadingPrices(true)
@@ -101,12 +130,11 @@ const Shipping: React.FC<ShippingProps> = ({
           setCalculatedPricesMap(pricesMap)
           setIsLoadingPrices(false)
         })
+        return
       }
     }
 
-    if (_pickupMethods?.find((m) => m.id === shippingMethodId)) {
-      setShowPickupOptions(PICKUP_OPTION_ON)
-    }
+    setIsLoadingPrices(false)
   }, [availableShippingMethods])
 
   const handleEdit = () => {
@@ -192,9 +220,23 @@ const Shipping: React.FC<ShippingProps> = ({
                 Shipping method
               </span>
               <span className="mb-4 text-ui-fg-muted txt-medium">
-                How would you like you order delivered
+                How would you like your order delivered
               </span>
             </div>
+            {freightRequired && (
+              <div
+                className="mb-4 rounded-rounded border border-ui-border-base bg-ui-bg-subtle px-4 py-3 text-small-regular text-ui-fg-base"
+                data-testid="freight-notice"
+              >
+                <span className="font-medium">
+                  This order has an oversized part ({freightSkus.join(", ")})
+                  that ships by freight truck.
+                </span>{" "}
+                Freight is not charged at checkout. We call you with the
+                freight quote before the order ships, or you can pick it up
+                in Detroit for free.
+              </div>
+            )}
             <div data-testid="delivery-options-container">
               <div className="pb-8 md:pt-0 pt-2">
                 {hasPickupOptions && (
@@ -274,7 +316,9 @@ const Shipping: React.FC<ShippingProps> = ({
                           </span>
                         </div>
                         <span className="justify-self-end text-ui-fg-base">
-                          {option.price_type === "flat" ? (
+                          {isFreightName(option.name) ? (
+                            "Quoted by phone"
+                          ) : option.price_type === "flat" ? (
                             convertToLocale({
                               amount: option.amount!,
                               currency_code: cart?.currency_code,
@@ -376,7 +420,7 @@ const Shipping: React.FC<ShippingProps> = ({
               className="mt"
               onClick={handleSubmit}
               isLoading={isLoading}
-              disabled={!cart.shipping_methods?.[0]}
+              disabled={!cart.shipping_methods?.[0] || !savedChoiceAllowed}
               data-testid="submit-delivery-option-button"
             >
               Continue to payment
@@ -393,10 +437,12 @@ const Shipping: React.FC<ShippingProps> = ({
                 </Text>
                 <Text className="txt-medium text-ui-fg-subtle">
                   {cart.shipping_methods!.at(-1)!.name}{" "}
-                  {convertToLocale({
-                    amount: cart.shipping_methods!.at(-1)!.amount!,
-                    currency_code: cart?.currency_code,
-                  })}
+                  {isFreightName(cart.shipping_methods!.at(-1)!.name)
+                    ? ""
+                    : convertToLocale({
+                        amount: cart.shipping_methods!.at(-1)!.amount!,
+                        currency_code: cart?.currency_code,
+                      })}
                 </Text>
               </div>
             )}

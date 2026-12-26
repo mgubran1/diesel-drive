@@ -5,6 +5,7 @@ import { getLocale } from "@lib/data/locale-actions"
 import { listRegions } from "@lib/data/regions"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import AccountButton from "@modules/layout/components/account-button"
 import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
@@ -29,7 +30,7 @@ export default async function Nav() {
           <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="flex items-center gap-2 txt-compact-xlarge-plus hover:text-ui-fg-base uppercase font-bold tracking-wide"
+              className="flex items-center gap-2 txt-compact-xlarge-plus text-ui-fg-base uppercase font-bold tracking-wide"
               data-testid="nav-store-link"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,32 +43,17 @@ export default async function Nav() {
             </LocalizedClientLink>
           </div>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
+          <div className="flex items-center gap-x-2 small:gap-x-3 h-full flex-1 basis-0 justify-end">
             <Search />
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/quick-order"
-                data-testid="nav-quick-order-link"
-              >
-                Quick Order
-              </LocalizedClientLink>
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                Account
-              </LocalizedClientLink>
-            </div>
+            <AccountButton />
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
+                  className="inline-flex h-9 items-center rounded-md border border-amber-500 bg-amber-400 px-3 font-semibold text-neutral-900 shadow-sm whitespace-nowrap"
                   href="/cart"
                   data-testid="nav-cart-link"
                 >
-                  Cart (0)
+                  Cart
                 </LocalizedClientLink>
               }
             >

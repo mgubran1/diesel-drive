@@ -19,6 +19,7 @@ export interface PartFitment {
 
 export interface PartDetails {
   sku: string
+  mpn: string | null
   brand: string | null
   make: string | null
   freight_only: boolean

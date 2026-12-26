@@ -11,7 +11,8 @@ import {
 
 /**
  * POST /admin/wholesale/applications/:id/approve
- * Body: { tier?: "DEALER" | "DISTRIBUTOR", allow_pay_on_invoice?: boolean }
+ * Body: { tier?: "DEALER" | "DISTRIBUTOR", allow_pay_on_invoice?: boolean,
+ *         tax_exempt?: boolean }
  *
  * Approves the application, assigns the tier, and adds the customer to the
  * matching customer group so group-ruled prices activate on sign-in.
@@ -31,6 +32,7 @@ export const POST = async (
   const body = (req.body ?? {}) as {
     tier?: "DEALER" | "DISTRIBUTOR"
     allow_pay_on_invoice?: boolean
+    tax_exempt?: boolean
   }
   const tier = body.tier ?? profile.requested_tier
 
@@ -55,10 +57,18 @@ export const POST = async (
     // not in the other group — fine
   }
 
+  // Resale customers pay no sales tax once their certificate is on file.
+  // The tax provider reads this flag from the profile on every cart.
+  const taxExempt = body.tax_exempt ?? profile.is_tax_exempt
+
   const updated = await company.updateCompanyProfiles({
     id: profile.id,
     status: "APPROVED",
     tier,
+    is_tax_exempt: taxExempt,
+    tax_exempt_reason: taxExempt
+      ? (profile.tax_exempt_reason ?? "RESALE")
+      : null,
     allow_pay_on_invoice: body.allow_pay_on_invoice ?? true,
     decided_by: req.auth_context.actor_id,
     decided_at: new Date(),

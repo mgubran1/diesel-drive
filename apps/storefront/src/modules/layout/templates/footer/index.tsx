@@ -1,196 +1,189 @@
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
-import { Text, clx } from "@modules/common/components/ui";
+import {
+  formatAddress,
+  getSiteContent,
+  phoneHref,
+} from "@lib/data/site-content";
+import { ChevronDownMini } from "@medusajs/icons";
+import { Text } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 
+const linkClass =
+  "text-gunmetal-600 underline-offset-2 hover:text-gunmetal-900 hover:underline";
+const headingClass = "txt-small-plus text-gunmetal-900 uppercase tracking-wide";
+
+const serviceLinks = [
+  { href: "/shipping", label: "Shipping information" },
+  { href: "/returns", label: "Return policy" },
+  { href: "/terms", label: "Terms of service" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/contact", label: "Contact" },
+  { href: "/customer-service", label: "Customer service" },
+];
+
+const accountLinks = [
+  { href: "/account", label: "Log in / Account" },
+  { href: "/account/orders", label: "Orders" },
+  { href: "/account/invoices", label: "Invoices" },
+  { href: "/account/trucks", label: "My trucks" },
+  { href: "/account/wholesale", label: "Wholesale pricing" },
+];
+
 export default async function Footer() {
-  const [{ collections }, productCategories] = await Promise.all([
+  const [{ collections }, productCategories, content] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
       fields:
         "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
     }),
+    getSiteContent(),
   ]);
 
+  const { business } = content;
+  const tel = phoneHref(business.phone);
+
+  const topCategories = (productCategories ?? []).filter(
+    (category) => !category.parent_category_id
+  );
+
   return (
-    <footer className="border-t border-ui-border-base w-full">
+    <footer className="w-full border-t border-gunmetal-200 bg-white text-gunmetal-700">
       <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-24">
-          <div className="flex flex-col gap-y-3 max-w-xs">
+        <div className="grid grid-cols-1 gap-10 py-10 small:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] small:gap-16 small:py-14">
+          <div className="flex flex-col gap-y-4 max-w-xs">
             <LocalizedClientLink
               href="/"
-              className="txt-compact-xlarge-plus text-ui-fg-base hover:text-ui-fg-subtle uppercase font-bold tracking-wide"
+              className="flex w-fit items-center gap-3 txt-compact-xlarge-plus text-gunmetal-900 uppercase font-bold tracking-wide"
+              data-testid="footer-logo-link"
             >
-              Diesel Drive
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.webp"
+                alt={`${business.business_name} logo`}
+                className="h-16 w-auto"
+                loading="lazy"
+              />
+              <span>{business.business_name}</span>
             </LocalizedClientLink>
-            <Text className="txt-small text-ui-fg-subtle">
-              Heavy-duty truck parts distributor. Body and mechanical parts
-              for all major semi-truck makes.
-            </Text>
-            <address className="not-italic txt-small text-ui-fg-subtle">
-              530 S. Rouge St.
-              <br />
-              Detroit, MI 48217
-              <br />
-              <a href="tel:+13139367479" className="hover:text-ui-fg-base">
-                (313) 936-7479
-              </a>
-              <br />
-              <a
-                href="mailto:sales@dieseldrive.co"
-                className="hover:text-ui-fg-base"
-              >
-                sales@dieseldrive.co
-              </a>
+            {business.tagline && (
+              <Text className="txt-small text-gunmetal-600">{business.tagline}</Text>
+            )}
+            <address className="not-italic txt-small text-gunmetal-600 flex flex-col gap-y-1">
+              <span>{formatAddress(business)}</span>
+              {business.phone && tel && (
+                <a href={tel} className={linkClass}>
+                  {business.phone}
+                </a>
+              )}
+              {business.email && (
+                <a href={`mailto:${business.email}`} className={linkClass}>
+                  {business.email}
+                </a>
+              )}
+              {business.hours && <span>{business.hours}</span>}
             </address>
           </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-            {productCategories && productCategories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {productCategories?.slice(0, 6).map((c) => {
-                    if (c.parent_category_id) {
-                      return;
-                    }
 
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null;
+          <div className="grid grid-cols-1 gap-8 xsmall:grid-cols-3 txt-small text-gunmetal-600">
+            <div className="flex flex-col gap-y-3">
+              <span className={headingClass}>Shop</span>
+              <ul className="flex flex-col gap-y-2" data-testid="footer-categories">
+                <li>
+                  <LocalizedClientLink className={linkClass} href="/store">
+                    All parts
+                  </LocalizedClientLink>
+                </li>
+                {topCategories.map((category) => {
+                  const children = category.category_children ?? [];
 
+                  if (!children.length) {
                     return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
+                      <li key={category.id}>
                         <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
+                          className={linkClass}
+                          href={`/categories/${category.handle}`}
                           data-testid="category-link"
                         >
-                          {c.name}
+                          {category.name}
                         </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
                       </li>
                     );
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
+                  }
+
+                  return (
+                    <li key={category.id}>
+                      <details className="group">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-x-2 hover:text-gunmetal-900 [&::-webkit-details-marker]:hidden">
+                          <span>{category.name}</span>
+                          <ChevronDownMini className="shrink-0 transition-transform duration-150 group-open:rotate-180" />
+                        </summary>
+                        <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-l border-gunmetal-200 pl-3 xsmall:grid-cols-1">
+                          {children.map((child) => (
+                            <li key={child.id}>
+                              <LocalizedClientLink
+                                className={linkClass}
+                                href={`/categories/${child.handle}`}
+                                data-testid="category-link"
+                              >
+                                {child.name}
+                              </LocalizedClientLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
-              </span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/shipping"
-                  >
-                    Shipping information
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/returns"
-                  >
-                    Return policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/terms"
-                  >
-                    Terms of service
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/privacy"
-                  >
-                    Privacy policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/contact"
-                  >
-                    Contact
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/search"
-                  >
-                    Search
-                  </LocalizedClientLink>
-                </li>
+                  );
+                })}
+                {collections?.slice(0, 4).map((collection) => (
+                  <li key={collection.id}>
+                    <LocalizedClientLink
+                      className={linkClass}
+                      href={`/collections/${collection.handle}`}
+                    >
+                      {collection.title}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-y-3">
+              <span className={headingClass}>Customer service</span>
+              <ul className="flex flex-col gap-y-2">
+                {serviceLinks.map((link) => (
+                  <li key={link.href}>
+                    <LocalizedClientLink className={linkClass} href={link.href}>
+                      {link.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-y-3">
+              <span className={headingClass}>Account</span>
+              <ul className="flex flex-col gap-y-2">
+                {accountLinks.map((link) => (
+                  <li key={link.href}>
+                    <LocalizedClientLink className={linkClass} href={link.href}>
+                      {link.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
+
+        <div className="flex flex-col items-center gap-y-2 border-t border-gunmetal-200 py-6 text-gunmetal-500 xsmall:flex-row xsmall:justify-between">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Diesel Drive. All rights reserved.
+            © {new Date().getFullYear()} {business.business_name}. All rights reserved.
           </Text>
+          {business.footer_note && (
+            <Text className="txt-compact-small">{business.footer_note}</Text>
+          )}
         </div>
       </div>
     </footer>

@@ -47,7 +47,15 @@ function groupItems(
     })
   }
 
-  return Array.from(groups.values())
+  // A part with no real options carries one placeholder option named
+  // "Default". It is not something a shopper can filter on.
+  return Array.from(groups.values()).filter(
+    (group) =>
+      !(
+        group.values.length === 1 &&
+        group.title.trim().toLowerCase() === "default"
+      )
+  )
 }
 
 const OptionRefinements = () => {
@@ -79,7 +87,7 @@ const OptionRefinements = () => {
             .filter((title) => !openTitles.includes(title))
         )
       }
-      className="flex flex-col gap-y-3 pr-6"
+      className="flex flex-col gap-y-1 small:gap-y-3 small:pr-6"
     >
       {groups.map((group) => {
         const isOpen = !closedGroups.includes(group.title)
@@ -94,7 +102,7 @@ const OptionRefinements = () => {
             className="overflow-hidden"
           >
             <Accordion.Header>
-              <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left">
+              <Accordion.Trigger className="flex w-full items-center justify-between py-1 small:py-3 text-left">
                 <div className="flex items-center gap-2">
                   <span className="txt-compact-small-plus text-ui-fg-base">
                     {group.title}
@@ -121,7 +129,7 @@ const OptionRefinements = () => {
                     onClick={() => refine(value.value)}
                     aria-pressed={value.isRefined}
                     className={clsx(
-                      "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center gap-x-1.5 transition-colors duration-150",
+                      "border-ui-border-base border text-small-regular h-8 small:h-10 rounded-rounded px-2.5 small:px-3 flex items-center gap-x-1.5 transition-colors duration-150",
                       {
                         "border-ui-border-interactive text-ui-fg-base":
                           value.isRefined,

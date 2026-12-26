@@ -15,8 +15,8 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="flex-1 small:py-12" data-testid="account-page">
-      <div className="flex-1 content-container h-full max-w-5xl mx-auto bg-white flex flex-col">
+    <div className="flex-1 px-4 py-6 small:py-10" data-testid="account-page">
+      <div className="flex-1 content-container h-full max-w-5xl mx-auto bg-white flex flex-col rounded-lg border border-gunmetal-200 shadow-sm">
         <div className="grid grid-cols-1  small:grid-cols-[240px_1fr] py-12">
           <div>{customer && <AccountNav customer={customer} />}</div>
           <div className="flex-1">{children}</div>
@@ -31,7 +31,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
           </div>
           <div>
             <UnderlineLink href="/customer-service">
-              Customer Service
+              Customer service
             </UnderlineLink>
           </div>
         </div>

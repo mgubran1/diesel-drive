@@ -1,6 +1,5 @@
 "use client"
 
-import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
@@ -85,7 +84,7 @@ export default function ProductActions({
   }, [product.variants])
 
   useEffect(() => {
-    if (!isUrlVariantApplied) {
+    if (!isUrlVariantApplied || (product.variants?.length ?? 0) < 2) {
       return
     }
 
@@ -103,7 +102,12 @@ export default function ProductActions({
     }
 
     router.replace(pathname + "?" + params.toString())
-  }, [selectedVariant, isValidVariant, isUrlVariantApplied])
+  }, [
+    selectedVariant,
+    isValidVariant,
+    isUrlVariantApplied,
+    product.variants?.length,
+  ])
 
   const inStock = useMemo(
     () => isVariantInStock(selectedVariant),
@@ -120,14 +124,23 @@ export default function ProductActions({
 
     setIsAdding(true)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
-    notifyCartUpdated()
-
-    setIsAdding(false)
+    try {
+      const response = await fetch(`/${countryCode}/cart/line`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          variant_id: selectedVariant.id,
+          quantity: 1,
+        }),
+      })
+      if (!response.ok) {
+        throw new Error("Could not add item to cart")
+      }
+      notifyCartUpdated()
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -199,8 +212,8 @@ export default function ProductActions({
               isAdding ||
               !isValidVariant
             }
-            variant="primary"
-            className="w-full h-10"
+            variant="accent"
+            className="w-full h-11 font-semibold"
             isLoading={isAdding}
             data-testid="add-product-button"
           >

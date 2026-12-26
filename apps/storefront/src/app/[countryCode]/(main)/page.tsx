@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import CategoryGrid from "@modules/home/components/category-grid"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import LatestProducts from "@modules/home/components/latest-products"
 import { listCollections } from "@lib/data/collections"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { toJsonLd } from "@lib/util/product-structured-data"
@@ -91,11 +92,12 @@ export default async function Home(props: {
       />
       <Hero countryCode={countryCode} />
       <CategoryGrid />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
+      {collections.length > 0 && (
+        <ul className="flex flex-col pb-4">
           <FeaturedProducts collections={collections} region={region} />
         </ul>
-      </div>
+      )}
+      <LatestProducts region={region} />
     </>
   )
 }

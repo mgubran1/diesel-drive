@@ -32,6 +32,24 @@ export const listCartShippingMethods = async (cartId: string) => {
     })
 }
 
+/**
+ * Oversized parts in the cart that must ship by freight. An empty list
+ * means the cart can ship by parcel.
+ */
+export const getCartFreightSkus = async (cartId: string): Promise<string[]> => {
+  return sdk.client
+    .fetch<{ freight_required: boolean; freight_skus: string[] }>(
+      `/store/freight-check`,
+      {
+        method: "GET",
+        query: { cart_id: cartId },
+        cache: "no-store",
+      }
+    )
+    .then(({ freight_skus }) => freight_skus ?? [])
+    .catch(() => [])
+}
+
 export const calculatePriceForShippingOption = async (
   optionId: string,
   cartId: string,

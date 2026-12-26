@@ -11,11 +11,11 @@ import CountrySelect from "../country-select"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
 
-
 const SideMenuItems = {
   Home: "/",
   Store: "/store",
   Account: "/account",
+  "My Trucks": "/account/trucks",
   Cart: "/cart",
 }
 
@@ -38,7 +38,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  className="relative my-auto inline-flex h-9 items-center rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-800 shadow-sm transition-colors duration-150 hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
                 >
                   Menu
                 </Popover.Button>
@@ -84,7 +84,9 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                               href={href}
                               className="text-3xl leading-10 hover:text-ui-fg-disabled"
                               onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
+                              data-testid={`${name
+                                .toLowerCase()
+                                .replace(/\s+/g, "-")}-link`}
                             >
                               {name}
                             </LocalizedClientLink>
@@ -131,7 +133,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         />
                       </div>
                       <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. All rights
+                        © {new Date().getFullYear()} Diesel Drive. All rights
                         reserved.
                       </Text>
                     </div>

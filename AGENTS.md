@@ -4,6 +4,10 @@
 
 Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` 2.x, Node 22.22+, PostgreSQL 15+) and an optional Next.js storefront.
 
+## Deploying Diesel Drive
+
+Production deploys, Railway/Vercel pitfalls, and the post-deploy checks are in [DEPLOY.md](./DEPLOY.md). Read it before `vercel deploy` or `railway up`.
+
 ## Before You Start
 
 1. **Detect the package manager** (see [Package Manager](#package-manager)). Never assume pnpm.

@@ -20,6 +20,20 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // Steel / gunmetal greys. 600 is the header banner; the lighter
+        // steps are borders and soft backgrounds; 800-900 are text only.
+        gunmetal: {
+          50: "#F5F7F8",
+          100: "#E9EDF0",
+          200: "#D5DCE1",
+          300: "#B4BFC8",
+          400: "#8896A1",
+          500: "#64737F",
+          600: "#4F5D68",
+          700: "#414D57",
+          800: "#333D45",
+          900: "#252D33",
+        },
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",

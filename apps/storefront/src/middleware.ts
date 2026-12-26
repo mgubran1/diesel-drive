@@ -96,9 +96,59 @@ async function getCountryCode(
 }
 
 /**
+ * Where a link from the old Squarespace site should land, or null.
+ *   /shop/p/volvo-vnl-bumper -> /search?q=volvo vnl bumper
+ *   /shop, /shop/...         -> /store
+ *   /cart, /contact, /home   -> same page on the new site
+ */
+function legacyRedirectTarget(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, "").toLowerCase()
+  const product = path.match(/^\/shop\/p\/([^/]+)$/)
+  if (product) {
+    let slug = product[1]
+    try {
+      slug = decodeURIComponent(slug)
+    } catch {
+      // keep the raw slug
+    }
+    // This old slug never included the manufacturer number, so word search misses FS19551.
+    if (slug === "diesel-driver-separator-fuelwater-cartridge") {
+      return "/search?q=FS19551"
+    }
+    const words = slug.replace(/[-_+]+/g, " ").trim()
+    const partToken = words
+      .split(/\s+/)
+      .reverse()
+      .find((token) => /\d/.test(token) && token.replace(/[^a-z0-9]/gi, "").length >= 4)
+    const query = partToken || words
+    return query ? `/search?q=${encodeURIComponent(query)}` : "/store"
+  }
+  if (path === "/shop" || path.startsWith("/shop/")) {
+    return "/store"
+  }
+  if (path === "/home") {
+    return "/"
+  }
+  if (path === "/contact-us" || path === "/contact-1" || path === "/about") {
+    return "/contact"
+  }
+  return null
+}
+
+/**
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
+  // Permanent redirects for links and search results from the old site
+  const legacyTarget = legacyRedirectTarget(request.nextUrl.pathname)
+  if (legacyTarget) {
+    const prefix = legacyTarget === "/" ? "" : `/${DEFAULT_REGION}`
+    return NextResponse.redirect(
+      `${request.nextUrl.origin}${prefix}${legacyTarget}`,
+      301
+    )
+  }
+
   // A file name only, like /robots.txt. A "." in an earlier segment, like /_2010_.html/store, is a page.
   if (/\.[a-z0-9]+$/i.test(request.nextUrl.pathname)) {
     return NextResponse.next()

@@ -59,7 +59,7 @@ Heading.displayName = "Heading"
 
 // Button Component
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "transparent"
+  variant?: "primary" | "secondary" | "accent" | "transparent"
   size?: "small" | "medium" | "large"
   isLoading?: boolean
 }
@@ -83,10 +83,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         className={clsx(
           "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-          variant === "primary" && "bg-black text-white hover:bg-gray-800",
+          variant === "primary" &&
+            "bg-gunmetal-600 text-white border border-gunmetal-600 shadow-sm hover:bg-gunmetal-700 hover:border-gunmetal-700 focus-visible:ring-gunmetal-400",
           variant === "secondary" &&
-            "bg-white text-black border border-gray-200 hover:bg-gray-50",
-          variant === "transparent" && "bg-transparent hover:bg-gray-100",
+            "bg-white text-gunmetal-800 border border-gunmetal-300 shadow-sm hover:border-gunmetal-500 hover:bg-gunmetal-50 focus-visible:ring-gunmetal-300",
+          variant === "accent" &&
+            "bg-amber-400 text-gunmetal-900 border border-amber-500 shadow-sm hover:bg-amber-500 focus-visible:ring-amber-300",
+          variant === "transparent" &&
+            "bg-transparent text-gunmetal-800 border border-transparent hover:bg-gunmetal-100",
           size === "small" && "h-8 px-3 text-sm",
           size === "medium" && "h-10 px-4",
           size === "large" && "h-12 px-6 text-lg",

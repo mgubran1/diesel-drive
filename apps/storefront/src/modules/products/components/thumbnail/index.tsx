@@ -9,8 +9,11 @@ type ThumbnailProps = {
   images?: { url?: string }[] | null
   size?: "small" | "medium" | "large" | "full" | "square"
   isFeatured?: boolean
+  /** No shadow or rounding of its own, for use inside a product card. */
+  flat?: boolean
   className?: string
   alt?: string
+  priority?: boolean
   "data-testid"?: string
 }
 
@@ -18,9 +21,10 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   thumbnail,
   images,
   size = "small",
-  isFeatured,
+  flat,
   className,
   alt = "",
+  priority = false,
   "data-testid": dataTestid,
 }) => {
   const initialImage = thumbnail || images?.[0]?.url
@@ -28,11 +32,13 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   return (
     <Container
       className={clx(
-        "relative w-full overflow-hidden p-4 bg-ui-bg-subtle shadow-elevation-card-rest rounded-large group-hover:shadow-elevation-card-hover transition-shadow ease-in-out duration-150",
+        "relative w-full overflow-hidden",
+        flat
+          ? "!rounded-none !p-0 bg-white"
+          : "p-4 bg-ui-bg-subtle shadow-elevation-card-rest rounded-large group-hover:shadow-elevation-card-hover transition-shadow ease-in-out duration-150",
         className,
         {
-          "aspect-[11/14]": isFeatured,
-          "aspect-[9/16]": !isFeatured && size !== "square",
+          "aspect-[4/3]": size !== "square",
           "aspect-[1/1]": size === "square",
           "w-[180px]": size === "small",
           "w-[290px]": size === "medium",
@@ -42,7 +48,12 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
       )}
       data-testid={dataTestid}
     >
-      <ImageOrPlaceholder image={initialImage} size={size} alt={alt} />
+      <ImageOrPlaceholder
+        image={initialImage}
+        size={size}
+        alt={alt}
+        priority={priority}
+      />
     </Container>
   )
 }
@@ -51,15 +62,18 @@ const ImageOrPlaceholder = ({
   image,
   size,
   alt,
-}: Pick<ThumbnailProps, "size" | "alt"> & { image?: string }) => {
+  priority,
+}: Pick<ThumbnailProps, "size" | "alt" | "priority"> & { image?: string }) => {
   return image ? (
     <Image
       src={image}
       alt={alt ?? ""}
-      className="absolute inset-0 object-cover object-center"
+      className="absolute inset-0 object-contain object-center p-2"
       draggable={false}
-      quality={50}
-      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      quality={60}
+      priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      sizes="(max-width: 576px) 45vw, (max-width: 768px) 30vw, 240px"
       fill
     />
   ) : (

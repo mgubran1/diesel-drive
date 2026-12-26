@@ -48,7 +48,16 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     ),
     warehouse.listPartProfiles(
       { part_sku: sku },
-      { select: ["freight_only", "weight_lbs", "brand", "make"], take: 1 }
+      {
+        select: [
+          "freight_only",
+          "weight_lbs",
+          "brand",
+          "make",
+          "supplier_part_no",
+        ],
+        take: 1,
+      }
     ),
   ])
 
@@ -57,6 +66,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   res.json({
     part: {
       sku,
+      mpn: profile?.supplier_part_no ?? null,
       brand: profile?.brand ?? null,
       make: profile?.make ?? null,
       freight_only: profile?.freight_only ?? false,

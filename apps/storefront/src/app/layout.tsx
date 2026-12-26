@@ -12,7 +12,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       <head>
         <link rel="ucp" href="/.well-known/ucp" />
       </head>
-      <body>
+      <body className="bg-white text-ui-fg-base">
         <main className="relative">{props.children}</main>
       </body>
     </html>

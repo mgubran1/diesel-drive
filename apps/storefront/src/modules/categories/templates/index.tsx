@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -50,12 +49,12 @@ export default function CategoryTemplate({
         hideOptionsPicker
       />
       <div className="w-full">
-        <div className="flex flex-row mb-8 text-2xl-semi gap-4">
+        <div className="flex flex-row flex-wrap items-baseline mb-6 text-2xl-semi gap-x-3 gap-y-1">
           {parents &&
             parents.map((parent) => (
-              <span key={parent.id} className="text-ui-fg-subtle">
+              <span key={parent.id} className="text-gunmetal-500">
                 <LocalizedClientLink
-                  className="mr-4 hover:text-black"
+                  className="mr-3 hover:text-gunmetal-900"
                   href={`/categories/${parent.handle}`}
                   data-testid="sort-by-link"
                 >
@@ -67,22 +66,23 @@ export default function CategoryTemplate({
           <h1 data-testid="category-page-title">{category.name}</h1>
         </div>
         {category.description && (
-          <div className="mb-8 text-base-regular">
+          <div className="mb-6 text-base-regular text-gunmetal-600">
             <p>{category.description}</p>
           </div>
         )}
-        {category.category_children && (
-          <div className="mb-8 text-base-large">
-            <ul className="grid grid-cols-1 gap-2">
-              {category.category_children?.map((c) => (
-                <li key={c.id}>
-                  <InteractiveLink href={`/categories/${c.handle}`}>
-                    {c.name}
-                  </InteractiveLink>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {!!category.category_children?.length && (
+          <ul className="mb-6 flex flex-wrap gap-2">
+            {category.category_children.map((c) => (
+              <li key={c.id}>
+                <LocalizedClientLink
+                  href={`/categories/${c.handle}`}
+                  className="inline-flex items-center rounded-md border border-gunmetal-300 bg-white px-3 py-1.5 text-sm font-medium text-gunmetal-800 shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50 hover:text-gunmetal-900"
+                >
+                  {c.name}
+                </LocalizedClientLink>
+              </li>
+            ))}
+          </ul>
         )}
         <Suspense
           fallback={

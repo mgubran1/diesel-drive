@@ -40,8 +40,8 @@ const StoreSearchBox = () => {
   }
 
   return (
-    <div className="mb-6 flex items-center gap-x-3 border-b border-ui-border-base">
-      <MagnifyingGlass className="shrink-0 text-ui-fg-muted" />
+    <div className="mb-4 flex items-center gap-x-3 rounded-md border border-gunmetal-300 bg-white px-3.5 shadow-sm focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-300">
+      <MagnifyingGlass className="shrink-0 text-gunmetal-400" />
       <input
         type="search"
         value={inputValue}
@@ -49,9 +49,9 @@ const StoreSearchBox = () => {
           setInputValue(event.target.value)
           refine(event.target.value)
         }}
-        placeholder="Search products"
+        placeholder="Search parts by name or number"
         aria-label="Search products"
-        className="txt-medium w-full bg-transparent py-3 text-ui-fg-base outline-none placeholder:text-ui-fg-muted [&::-webkit-search-cancel-button]:hidden"
+        className="txt-medium h-11 w-full bg-transparent text-gunmetal-900 outline-none placeholder:text-gunmetal-400 [&::-webkit-search-cancel-button]:hidden"
         data-testid="store-search-input"
       />
       {inputValue && (

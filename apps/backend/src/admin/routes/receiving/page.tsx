@@ -1,5 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { Truck } from "@medusajs/icons"
+import { TruckFast } from "@medusajs/icons"
 import {
   Badge,
   Button,
@@ -145,10 +145,12 @@ const ShipmentDetail = ({
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <Badge size="2xsmall">{shipment.shipment_type}</Badge>
-        <Select
-          size="small"
+        <select
+          className="h-8 w-52 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-sm text-ui-fg-base"
           value={shipment.status}
-          onValueChange={(status) =>
+          disabled={busy}
+          onChange={(event) => {
+            const status = event.target.value
             guard(async () => {
               await api(`/admin/warehouse/shipments/${shipmentId}`, {
                 method: "POST",
@@ -156,19 +158,14 @@ const ShipmentDetail = ({
               })
               toast.success(`Status: ${status}`)
             })
-          }
+          }}
         >
-          <Select.Trigger className="w-44">
-            <Select.Value />
-          </Select.Trigger>
-          <Select.Content>
-            {STATUSES.map((s) => (
-              <Select.Item key={s} value={s}>
-                {s}
-              </Select.Item>
-            ))}
-          </Select.Content>
-        </Select>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
         <Text size="small" className="text-ui-fg-subtle">
           FOB {money(shipment.total_fob_value)} · Fees{" "}
           {money(shipment.total_fees)} · Landed{" "}
@@ -612,7 +609,7 @@ const ReceivingPage = () => {
 
 export const config = defineRouteConfig({
   label: "Receiving",
-  icon: Truck,
+  icon: TruckFast,
 })
 
 export default ReceivingPage

@@ -15,7 +15,11 @@ type PaymentWrapperProps = {
   children: React.ReactNode
 }
 
-const stripeKey = process.env.NEXT_PUBLIC_STRIPE_KEY
+// The Stripe integration on Vercel names this NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+// the Medusa starter names it NEXT_PUBLIC_STRIPE_KEY. Either one works.
+const stripeKey =
+  process.env.NEXT_PUBLIC_STRIPE_KEY ||
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 const medusaPaymentsKey =
   process.env.NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY
 

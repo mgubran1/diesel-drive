@@ -44,7 +44,8 @@ const HitPrice = ({ hit, currencyCode }: HitPriceProps) => {
         </Text>
       )}
       <Text
-        className={clx("text-ui-fg-muted", {
+        className={clx("font-semibold", {
+          "text-gunmetal-900": !on_sale,
           "text-ui-tag-red-text": on_sale,
         })}
         data-testid="price"

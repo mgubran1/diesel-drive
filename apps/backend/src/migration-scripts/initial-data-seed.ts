@@ -65,6 +65,41 @@ export default async function initial_data_seed({
   );
 
   logger.info("Seeding Diesel Drive store data...");
+
+  const { data: existingChannels } = await query.graph({
+    entity: "sales_channel",
+    fields: ["id", "name"],
+  });
+  if (existingChannels.some((channel) => channel.name === "Webstore")) {
+    const { data: existingLocations } = await query.graph({
+      entity: "stock_location",
+      fields: ["id"],
+    });
+    const { data: existingLevels } = await query.graph({
+      entity: "inventory_level",
+      fields: ["id"],
+    });
+    if (existingLocations[0] && existingLevels.length === 0) {
+      const { data: inventoryItems } = await query.graph({
+        entity: "inventory_item",
+        fields: ["id"],
+      });
+      if (inventoryItems.length) {
+        await createInventoryLevelsWorkflow(container).run({
+          input: {
+            inventory_levels: inventoryItems.map((item) => ({
+              location_id: existingLocations[0].id,
+              stocked_quantity: 25,
+              inventory_item_id: item.id,
+            })),
+          },
+        });
+      }
+    }
+    logger.info("Diesel Drive seed data already exists. Skipping.");
+    return;
+  }
+
   const {
     result: [defaultSalesChannel],
   } = await createSalesChannelsWorkflow(container).run({

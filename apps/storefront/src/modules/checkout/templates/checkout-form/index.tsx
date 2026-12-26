@@ -1,4 +1,7 @@
-import { listCartShippingMethods } from "@lib/data/fulfillment"
+import {
+  getCartFreightSkus,
+  listCartShippingMethods,
+} from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
 import { getWholesaleApplication } from "@lib/data/wholesale"
 import { isManual } from "@lib/constants"
@@ -19,8 +22,12 @@ export default async function CheckoutForm({
     return null
   }
 
-  const shippingMethods = await listCartShippingMethods(cart.id)
-  let paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
+  const [shippingMethods, freightSkus, loadedPaymentMethods] = await Promise.all([
+    listCartShippingMethods(cart.id),
+    getCartFreightSkus(cart.id),
+    listCartPaymentMethods(cart.region?.id ?? ""),
+  ])
+  let paymentMethods = loadedPaymentMethods
 
   if (!shippingMethods || !paymentMethods) {
     return null
@@ -44,7 +51,11 @@ export default async function CheckoutForm({
     <div className="w-full grid grid-cols-1 gap-y-8">
       <Addresses cart={cart} customer={customer} />
 
-      <Shipping cart={cart} availableShippingMethods={shippingMethods} />
+      <Shipping
+        cart={cart}
+        availableShippingMethods={shippingMethods}
+        freightSkus={freightSkus}
+      />
 
       <Payment cart={cart} availablePaymentMethods={paymentMethods} />
 

@@ -1,0 +1,11 @@
+# Never upload secrets or local env files; Railway keeps its own variables.
+.env
+.env.*
+.env.donotdelete
+**/.env
+**/.env.*
+
+# Local-only folders
+.vercel
+apps/backend/static
+apps/backend/uploads

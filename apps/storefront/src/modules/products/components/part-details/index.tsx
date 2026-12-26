@@ -19,7 +19,7 @@ export default async function PartDetails({ sku }: { sku?: string | null }) {
   const hasRefs = part.cross_references.length > 0
   const hasFitments = part.fitments.length > 0
 
-  if (!hasRefs && !hasFitments && !part.freight_only) {
+  if (!part.sku && !hasRefs && !hasFitments && !part.freight_only && !part.mpn) {
     return null
   }
 
@@ -37,11 +37,19 @@ export default async function PartDetails({ sku }: { sku?: string | null }) {
   }
 
   return (
-    <div className="flex flex-col gap-y-6" data-testid="part-details">
+    <div
+      className="flex flex-col gap-y-6 rounded-lg border border-gunmetal-200 bg-white p-4 shadow-sm small:p-6"
+      data-testid="part-details"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center rounded-base border border-ui-border-base bg-ui-bg-subtle px-2 py-1 font-mono text-xsmall-regular text-ui-fg-subtle">
           Part # {part.sku}
         </span>
+        {part.mpn && (
+          <span className="inline-flex items-center rounded-base border border-ui-border-base bg-ui-bg-subtle px-2 py-1 font-mono text-xsmall-regular text-ui-fg-subtle">
+            MPN {part.mpn}
+          </span>
+        )}
         {part.freight_only && (
           <span className="inline-flex items-center rounded-base bg-amber-100 px-2 py-1 text-xsmall-regular font-semibold text-amber-800">
             Ships freight — oversized item

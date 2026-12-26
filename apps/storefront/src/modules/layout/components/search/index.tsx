@@ -129,10 +129,11 @@ const Search = () => {
           open()
         }}
         aria-label="Search products"
-        className="flex items-center hover:text-ui-fg-base"
+        className="inline-flex h-9 items-center gap-x-1.5 rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
         data-testid="nav-search-button"
       >
         <MagnifyingGlass />
+        <span className="hidden xsmall:inline">Search</span>
       </Link>
 
       <SearchDrawer isOpen={isOpen} close={close}>

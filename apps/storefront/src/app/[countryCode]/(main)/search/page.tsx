@@ -77,7 +77,7 @@ export default async function SearchPage(props: Props) {
       <SearchForm
         countryCode={countryCode}
         defaultValue={query}
-        className="mb-8 max-w-xl"
+        className="mb-8 w-full max-w-2xl"
         placeholder="Part number, cross reference, VIN, or keyword"
       />
 
@@ -127,7 +127,7 @@ export default async function SearchPage(props: Props) {
         </div>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid grid-cols-2 w-full small:grid-cols-4 medium:grid-cols-5 gap-3 small:gap-4"
           data-testid="search-results"
         >
           {allProducts.map((product) => (

@@ -28,8 +28,10 @@ const CartDropdown = ({
   cart?: HttpTypes.StoreCart | null
 }) => {
   // Statically rendered pages can't read the cart cookie, so the cart is loaded in the browser.
-  const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(null)
-  const cartState = serverCart ?? clientCart
+  const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(
+    serverCart ?? null
+  )
+  const cartState = clientCart ?? serverCart
   const [activeTimer, setActiveTimer] = useState<NodeJS.Timeout | undefined>(
     undefined
   )
@@ -44,13 +46,17 @@ const CartDropdown = ({
   const itemRef = useRef<number>(totalItems || 0)
 
   useEffect(() => {
-    if (serverCart) {
-      return
-    }
+    setClientCart(serverCart ?? null)
+    itemRef.current = countItems(serverCart)
+  }, [serverCart])
 
-    let isInitialLoad = true
+  useEffect(() => {
+    let isInitialLoad = !serverCart
     const load = () =>
-      retrieveCart()
+      retrieveCart(
+        undefined,
+        "id,currency_code,subtotal,*items,+items.total,+items.original_total,*items.variant,*items.product.images,*items.thumbnail"
+      )
         .then((cart) => {
           if (isInitialLoad) {
             // Don't auto-open the dropdown for items that were already in the cart.
@@ -61,7 +67,9 @@ const CartDropdown = ({
         })
         .catch(() => {})
 
-    load()
+    if (!serverCart) {
+      load()
+    }
     window.addEventListener(CART_UPDATED_EVENT, load)
     return () => window.removeEventListener(CART_UPDATED_EVENT, load)
   }, [serverCart])
@@ -110,7 +118,7 @@ const CartDropdown = ({
       <Popover className="relative h-full">
         <PopoverButton className="h-full">
           <LocalizedClientLink
-            className="hover:text-ui-fg-base"
+            className="inline-flex h-9 items-center rounded-md border border-amber-500 bg-amber-400 px-3 font-semibold text-neutral-900 shadow-sm hover:bg-amber-500 whitespace-nowrap"
             href="/cart"
             data-testid="nav-cart-link"
           >{`Cart (${totalItems})`}</LocalizedClientLink>

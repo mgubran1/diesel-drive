@@ -8,6 +8,7 @@ import {
   createInventoryLevelsWorkflow,
   createProductsWorkflow,
   updateInventoryLevelsWorkflow,
+  updateProductsWorkflow,
   updateProductVariantsWorkflow,
 } from "@medusajs/medusa/core-flows"
 import {
@@ -19,12 +20,43 @@ import {
 } from "../scripts/migrate/lib/csv-mapping"
 import {
   deriveMakeFromPartNumber,
+  normalizePartNumber,
   parsePartNumberFromDescription,
 } from "../modules/parts-catalog/lib/normalize"
 import { ensureWholesaleGroups } from "./wholesale"
 import { WAREHOUSE_MODULE } from "../modules/warehouse"
 import WarehouseModuleService from "../modules/warehouse/service"
+import { PARTS_CATALOG_MODULE } from "../modules/parts-catalog"
+import PartsCatalogModuleService from "../modules/parts-catalog/service"
 import { roundCents } from "../modules/warehouse/lib/landed-cost"
+
+async function ensureMpnCrossReference(
+  partsCatalog: PartsCatalogModuleService,
+  sku: string,
+  mpn: string | null | undefined
+) {
+  const ref = mpn?.trim()
+  if (!ref) {
+    return
+  }
+  const normalized = normalizePartNumber(ref)
+  if (!normalized) {
+    return
+  }
+  const existing = await partsCatalog.listCrossReferences(
+    { part_sku: sku, ref_number_normalized: normalized },
+    { take: 1 }
+  )
+  if (existing.length) {
+    return
+  }
+  await partsCatalog.addCrossReference({
+    part_sku: sku,
+    ref_number: ref,
+    ref_type: "OEM",
+    notes: "Manufacturer part number",
+  })
+}
 
 /**
  * Shared parts-import engine used by the CLI migration script and the admin
@@ -79,6 +111,28 @@ export interface ImportReport {
   } | null
 }
 
+const CATEGORY_MAKE_ALIASES: Record<string, string> = {
+  VNL: "VOLVO",
+  VNR: "VOLVO",
+  VOLVO: "VOLVO",
+  FR: "FREIGHTLINER",
+  FREIGHTLINER: "FREIGHTLINER",
+}
+
+function makeFromCategoryOrPartNumber(
+  category: string | undefined,
+  partNumber: string
+): string {
+  const key = (category || "").toUpperCase().trim()
+  if (key in MAKE_CATEGORY_NAMES) {
+    return key
+  }
+  if (CATEGORY_MAKE_ALIASES[key]) {
+    return CATEGORY_MAKE_ALIASES[key]
+  }
+  return deriveMakeFromPartNumber(partNumber)
+}
+
 export function parsePartsRows(rawRows: Record<string, unknown>[]): {
   parts: ParsedPart[]
   errors: string[]
@@ -95,6 +149,13 @@ export function parsePartsRows(rawRows: Record<string, unknown>[]): {
 
     let partNumber = (row.partNumber || "").toUpperCase().trim()
     let itemName = row.itemName || ""
+    if (/\s/.test(partNumber)) {
+      const cleaned = partNumber.replace(/\s+/g, "")
+      warnings.push(
+        `Row ${rowNumber}: removed spaces from part number ${cleaned}`
+      )
+      partNumber = cleaned
+    }
 
     if (!partNumber && itemName) {
       const split = parsePartNumberFromDescription(itemName)
@@ -161,10 +222,7 @@ export function parsePartsRows(rawRows: Record<string, unknown>[]): {
         ? roundCents(parseCurrency(row.distPrice))
         : null,
       retailPrice,
-      make:
-        (row.category || "").toUpperCase() in MAKE_CATEGORY_NAMES
-          ? (row.category || "").toUpperCase()
-          : deriveMakeFromPartNumber(partNumber),
+      make: makeFromCategoryOrPartNumber(row.category, partNumber),
       partType: row.partType || detectPartType(itemName),
       brand: row.brand || null,
       supplierPartNo: row.supplierPartNo || null,
@@ -190,6 +248,9 @@ export async function importPartsRows(
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const link = container.resolve(ContainerRegistrationKeys.LINK)
   const warehouse = container.resolve<WarehouseModuleService>(WAREHOUSE_MODULE)
+  const partsCatalog = container.resolve<PartsCatalogModuleService>(
+    PARTS_CATALOG_MODULE
+  )
 
   const { parts, errors, warnings } = parsePartsRows(rawRows)
   const totalUnits = parts.reduce((s, p) => s + p.quantity, 0)
@@ -360,6 +421,11 @@ export async function importPartsRows(
           [Modules.PRODUCT]: { product_id: product.id },
           [WAREHOUSE_MODULE]: { part_profile_id: profile.id },
         })
+        await ensureMpnCrossReference(
+          partsCatalog,
+          part.partNumber,
+          part.supplierPartNo
+        )
         createdSkus.push(part.partNumber)
         if (part.quantity > 0) {
           quantityChanges.push({ sku: part.partNumber, delta: part.quantity })
@@ -393,6 +459,17 @@ export async function importPartsRows(
   for (const part of toUpdate) {
     const existing = existingBySku.get(part.partNumber)!
     try {
+      await updateProductsWorkflow(container).run({
+        input: {
+          products: [
+            {
+              id: existing.productId,
+              title: part.itemName,
+              description: part.itemName,
+            },
+          ],
+        },
+      })
       await updateProductVariantsWorkflow(container).run({
         input: {
           product_variants: [
@@ -485,6 +562,12 @@ export async function importPartsRows(
         })
       }
 
+      await ensureMpnCrossReference(
+        partsCatalog,
+        part.partNumber,
+        part.supplierPartNo
+      )
+
       updatedSkus.push(part.partNumber)
     } catch (e) {
       errorCount++
@@ -507,7 +590,7 @@ export async function importPartsRows(
       updated_skus: updatedSkus,
       quantity_changes: quantityChanges,
     },
-    error_messages: errors.length ? errors : null,
+    error_messages: errors.length ? { messages: errors } : null,
     imported_by: options.importedBy ?? "migration-script",
   })
 

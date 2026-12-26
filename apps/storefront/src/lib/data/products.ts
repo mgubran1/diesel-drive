@@ -69,13 +69,16 @@ export const listProducts = async ({
           limit,
           offset,
           region_id: region?.id,
-          fields:
-            "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,+thumbnail,*images,",
+          fields: queryParams?.handle
+            ? "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,+thumbnail,*images,*options"
+            : "*variants.calculated_price,+variants.inventory_quantity,*variants.options,+thumbnail,*images",
           ...queryParams,
         },
         headers,
-        next,
-        cache: "force-cache",
+        // Product pages are statically cached. Without a timed refresh, a
+        // photo or price changed in the admin stays invisible on the live
+        // site until the next storefront deploy.
+        next: { ...next, revalidate: 60 },
       }
     )
     .then(({ products, count }) => {
