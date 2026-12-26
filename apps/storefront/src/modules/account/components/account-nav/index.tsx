@@ -172,6 +172,15 @@ const AccountNav = ({
                   My Trucks
                 </AccountNavLink>
               </li>
+              <li>
+                <AccountNavLink
+                  href="/account/wholesale"
+                  route={route!}
+                  data-testid="wholesale-link"
+                >
+                  Wholesale
+                </AccountNavLink>
+              </li>
               <li className="text-grey-700">
                 <button
                   type="button"

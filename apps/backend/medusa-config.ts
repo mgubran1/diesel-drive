@@ -16,6 +16,7 @@ module.exports = defineConfig({
   modules: [
     { resolve: "./src/modules/parts-catalog" },
     { resolve: "./src/modules/warehouse" },
+    { resolve: "./src/modules/company" },
     // Stripe activates when STRIPE_API_KEY is set; checkout falls back to
     // the system (manual) provider otherwise.
     ...(process.env.STRIPE_API_KEY

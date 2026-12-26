@@ -1,5 +1,7 @@
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
+import { getWholesaleApplication } from "@lib/data/wholesale"
+import { isManual } from "@lib/constants"
 import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
@@ -18,10 +20,24 @@ export default async function CheckoutForm({
   }
 
   const shippingMethods = await listCartShippingMethods(cart.id)
-  const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
+  let paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
 
   if (!shippingMethods || !paymentMethods) {
     return null
+  }
+
+  // Pay-on-invoice (the system/manual provider) is reserved for approved
+  // wholesale accounts. Everyone else pays by card. If filtering would leave
+  // no provider (e.g. Stripe not configured in dev), keep the original list
+  // so checkout still works.
+  const wholesale = customer ? await getWholesaleApplication() : null
+  const payOnInvoiceAllowed =
+    wholesale?.status === "APPROVED" && wholesale.allow_pay_on_invoice
+  if (!payOnInvoiceAllowed) {
+    const withoutManual = paymentMethods.filter((m) => !isManual(m.id))
+    if (withoutManual.length > 0) {
+      paymentMethods = withoutManual
+    }
   }
 
   return (
